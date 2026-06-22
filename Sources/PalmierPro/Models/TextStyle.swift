@@ -8,6 +8,7 @@ struct TextStyle: Codable, Sendable, Equatable {
     var color: RGBA = RGBA()
     var alignment: Alignment = .center
     var shadow: Shadow = Shadow()
+    var stroke: Stroke = Stroke()
     var background: Fill = Fill(enabled: false, color: RGBA(r: 0, g: 0, b: 0, a: 0.6))
     var border: Fill = Fill(enabled: false, color: RGBA(r: 0, g: 0, b: 0, a: 1))
 
@@ -34,6 +35,13 @@ struct TextStyle: Codable, Sendable, Equatable {
         var blur: Double = 6
     }
 
+    /// Character outline (縁取り). Width is a percentage of font size so it scales with resolution.
+    struct Stroke: Codable, Sendable, Equatable {
+        var enabled: Bool = false
+        var color: RGBA = RGBA(r: 0, g: 0, b: 0, a: 1)
+        var width: Double = 8
+    }
+
     /// Toggleable solid color — used for the text box background and border.
     struct Fill: Codable, Sendable, Equatable {
         var enabled: Bool = false
@@ -41,7 +49,7 @@ struct TextStyle: Codable, Sendable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case fontName, fontSize, fontScale, color, alignment, shadow, background, border
+        case fontName, fontSize, fontScale, color, alignment, shadow, stroke, background, border
     }
 }
 
@@ -56,6 +64,7 @@ extension TextStyle {
             color: (try? c.decode(RGBA.self, forKey: .color)) ?? RGBA(),
             alignment: (try? c.decode(Alignment.self, forKey: .alignment)) ?? .center,
             shadow: (try? c.decode(Shadow.self, forKey: .shadow)) ?? Shadow(),
+            stroke: (try? c.decode(Stroke.self, forKey: .stroke)) ?? Stroke(),
             background: (try? c.decode(Fill.self, forKey: .background)) ?? Fill(enabled: false, color: RGBA(r: 0, g: 0, b: 0, a: 0.6)),
             border: (try? c.decode(Fill.self, forKey: .border)) ?? Fill(enabled: false, color: RGBA(r: 0, g: 0, b: 0, a: 1))
         )
@@ -141,6 +150,11 @@ extension TextStyle {
             .paragraphStyle: paragraphStyle,
         ]
         if includeColor { attrs[.foregroundColor] = nsColor }
+        if stroke.enabled, stroke.width > 0 {
+            attrs[.strokeColor] = stroke.color.nsColor
+            // Negative width strokes AND fills; magnitude is a percentage of font size.
+            attrs[.strokeWidth] = -abs(stroke.width)
+        }
         return attrs
     }
 }

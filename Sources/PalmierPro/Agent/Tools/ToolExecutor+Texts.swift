@@ -13,6 +13,7 @@ extension ToolExecutor {
     private static let addTextsAllowedKeys: Set<String> = [
         "trackIndex", "startFrame", "durationFrames", "content",
         "transform", "fontName", "fontSize", "color", "alignment",
+        "outline", "shadow",
     ]
 
     private func parseAddTextTransform(
@@ -81,6 +82,16 @@ extension ToolExecutor {
             if let s = entry.double("fontSize") { style.fontSize = s }
             if let c = try parseColorHex(entry.string("color"), path: path) { style.color = c }
             if let a = try parseAlignment(entry.string("alignment"), path: path) { style.alignment = a }
+            if let oDict = entry["outline"] as? [String: Any] {
+                try validateUnknownKeys(oDict, allowed: ["color", "width"], path: "\(path).outline")
+                style.stroke.enabled = true
+                if let c = try parseColorHex(oDict.string("color"), path: "\(path).outline") { style.stroke.color = c }
+                if let w = oDict.double("width") {
+                    style.stroke.width = w
+                    if w <= 0 { style.stroke.enabled = false }
+                }
+            }
+            if let sh = entry.bool("shadow") { style.shadow.enabled = sh }
 
             let transform = try parseAddTextTransform(
                 entry["transform"] as? [String: Any],

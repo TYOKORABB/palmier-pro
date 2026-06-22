@@ -264,6 +264,15 @@ enum ToolDefinitions {
                                 "fontSize": ["type": "number", "description": "Font size in canvas points (default 96). On a 1080p canvas ~50 is a caption, ~120 is a title."],
                                 "color": ["type": "string", "description": "Hex '#RRGGBB' or '#RRGGBBAA' (default '#FFFFFF')"],
                                 "alignment": ["type": "string", "enum": ["left", "center", "right"], "description": "Text alignment (default 'center')"],
+                                "outline": [
+                                    "type": "object",
+                                    "description": "Optional character outline (縁取り) for legibility over busy backgrounds. Omit for none.",
+                                    "properties": [
+                                        "color": ["type": "string", "description": "Outline hex '#RRGGBB' or '#RRGGBBAA' (default '#000000')"],
+                                        "width": ["type": "number", "description": "Outline thickness as a percentage of font size (e.g. 8). 0 disables."],
+                                    ],
+                                ],
+                                "shadow": ["type": "boolean", "description": "Drop shadow behind text (default true)."],
                             ],
                             "required": ["startFrame", "durationFrames", "content"],
                         ],
