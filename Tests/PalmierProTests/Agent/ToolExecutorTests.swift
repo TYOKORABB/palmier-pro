@@ -1168,6 +1168,58 @@ struct ToolExecutorTextFolderTests {
         #expect(clip.textStyle?.fontSize == 48)
     }
 
+    @Test func addTextsAppliesOutlineAndShadow() async throws {
+        let h = ToolHarness()
+        _ = h.editor.insertTrack(at: 0, type: .video)
+        let result = await h.runRaw("add_texts", args: [
+            "entries": [[
+                "trackIndex": 0,
+                "startFrame": 0,
+                "durationFrames": 60,
+                "content": "縁取り",
+                "outline": ["color": "#101820", "width": 10],
+                "shadow": false,
+            ]]
+        ])
+        #expect(result.isError == false, "\(ToolHarness.textOf(result))")
+        let style = try #require(h.editor.timeline.tracks[0].clips[0].textStyle)
+        #expect(style.stroke.enabled)
+        #expect(style.stroke.width == 10)
+        #expect(style.stroke.color.r == Double(0x10) / 255)
+        #expect(style.shadow.enabled == false)
+    }
+
+    @Test func addTextsOutlineWidthZeroDisablesStroke() async throws {
+        let h = ToolHarness()
+        _ = h.editor.insertTrack(at: 0, type: .video)
+        let result = await h.runRaw("add_texts", args: [
+            "entries": [[
+                "trackIndex": 0,
+                "startFrame": 0,
+                "durationFrames": 60,
+                "content": "x",
+                "outline": ["width": 0],
+            ]]
+        ])
+        #expect(result.isError == false)
+        #expect(h.editor.timeline.tracks[0].clips[0].textStyle?.stroke.enabled == false)
+    }
+
+    @Test func addTextsRejectsUnknownOutlineKey() async throws {
+        let h = ToolHarness()
+        _ = h.editor.insertTrack(at: 0, type: .video)
+        let result = await h.runRaw("add_texts", args: [
+            "entries": [[
+                "trackIndex": 0,
+                "startFrame": 0,
+                "durationFrames": 60,
+                "content": "x",
+                "outline": ["thickness": 5],
+            ]]
+        ])
+        #expect(result.isError)
+    }
+
     @Test func addTextsRejectsAudioTargetTrack() async throws {
         let h = ToolHarness()
         _ = h.editor.insertTrack(at: 0, type: .audio)
